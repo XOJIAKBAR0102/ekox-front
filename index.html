@@ -1,0 +1,647 @@
+Index · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>EkoxCoin</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #0a0a1a;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7c948, #e67e22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .username {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .rank-badge {
+      background: rgba(247, 201, 72, 0.2);
+      color: #f7c948;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: rgba(255,255,255,0.05);
+      padding: 4px;
+      margin: 12px 16px;
+      border-radius: 12px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .tab.active {
+      background: rgba(247, 201, 72, 0.2);
+      color: #f7c948;
+      font-weight: 600;
+    }
+
+    /* Pages */
+    .page { display: none; padding: 0 16px 100px; }
+    .page.active { display: block; }
+
+    /* Coin display */
+    .coin-display {
+      text-align: center;
+      padding: 20px 0 10px;
+    }
+
+    .coin-amount {
+      font-size: 42px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f7c948, #e67e22);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .coin-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+    }
+
+    /* Tap button */
+    .tap-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 0;
+    }
+
+    .tap-btn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f7e048, #e67e22, #c0392b);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 
+        0 0 60px rgba(247, 201, 72, 0.3),
+        0 0 120px rgba(247, 201, 72, 0.1),
+        inset 0 -8px 20px rgba(0,0,0,0.3);
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.94);
+      box-shadow: 
+        0 0 30px rgba(247, 201, 72, 0.3),
+        inset 0 -4px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Energy bar */
+    .energy-section {
+      padding: 0 4px;
+    }
+
+    .energy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .energy-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .energy-value {
+      font-size: 13px;
+      color: #f7c948;
+      font-weight: 600;
+    }
+
+    .energy-bar-bg {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f7c948, #e67e22);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* Floating +1 animation */
+    .float-text {
+      position: fixed;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f7c948;
+      text-shadow: 0 0 10px rgba(247, 201, 72, 0.8);
+      pointer-events: none;
+      animation: floatUp 1s ease forwards;
+      z-index: 999;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+    }
+
+    /* Leaderboard */
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .lb-rank {
+      font-size: 18px;
+      font-weight: 800;
+      width: 30px;
+      text-align: center;
+    }
+
+    .lb-rank.gold { color: #f7c948; }
+    .lb-rank.silver { color: #b0b0b0; }
+    .lb-rank.bronze { color: #cd7f32; }
+
+    .lb-info { flex: 1; }
+    .lb-name { font-size: 14px; font-weight: 600; }
+    .lb-coins { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    .lb-badge {
+      background: rgba(247, 201, 72, 0.15);
+      color: #f7c948;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Referral */
+    .ref-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .ref-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .ref-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.5;
+    }
+
+    .ref-link {
+      background: rgba(247, 201, 72, 0.1);
+      border: 1px solid rgba(247, 201, 72, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 12px;
+      color: #f7c948;
+      word-break: break-all;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f7c948, #e67e22);
+      color: #000;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn:active { opacity: 0.85; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      margin: 16px 0 10px;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* No energy popup */
+    .no-energy-msg {
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      font-size: 13px;
+      margin-top: 8px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="user-info">
+    <div class="avatar" id="avatarEl">?</div>
+    <div class="username" id="usernameEl">Yuklanmoqda...</div>
+  </div>
+  <div class="rank-badge" id="rankBadge">🏅 #--</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('mine')">⛏️ Mine</div>
+  <div class="tab" onclick="switchTab('leaders')">🏆 Top</div>
+  <div class="tab" onclick="switchTab('friends')">👥 Do'stlar</div>
+</div>
+
+<!-- MINE PAGE -->
+<div class="page active" id="page-mine">
+  <div class="coin-display">
+    <div class="coin-amount" id="coinAmount">0</div>
+    <div class="coin-label">🪙 EKOX COIN</div>
+  </div>
+
+  <div class="tap-area">
+    <button class="tap-btn" id="tapBtn" onclick="handleTap(event)">🪙</button>
+  </div>
+
+  <div class="no-energy-msg" id="noEnergyMsg"></div>
+
+  <div class="energy-section">
+    <div class="energy-header">
+      <span class="energy-label">⚡ Energiya</span>
+      <span class="energy-value" id="energyText">1000 / 1000</span>
+    </div>
+    <div class="energy-bar-bg">
+      <div class="energy-bar-fill" id="energyBar" style="width: 100%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div class="page" id="page-leaders">
+  <div class="section-title">🏆 Top 50 O'yinchilar</div>
+  <div id="leaderboardList">
+    <div style="text-align:center;padding:40px;color:rgba(255,255,255,0.4)">Yuklanmoqda...</div>
+  </div>
+</div>
+
+<!-- FRIENDS PAGE -->
+<div class="page" id="page-friends">
+  <div class="ref-card">
+    <div class="ref-title">👥 Do'stlarni taklif qil</div>
+    <div class="ref-desc">Har bir do'sting uchun <strong style="color:#f7c948">5,000 EKOX COIN</strong> olasiz!</div>
+    <div class="ref-link" id="refLink">Yuklanmoqda...</div>
+    <button class="btn" onclick="copyRefLink()">📋 Havolani nusxalash</button>
+    <button class="btn" style="background:rgba(255,255,255,0.1);color:#fff" onclick="shareRefLink()">📤 Do'stlarga yuborish</button>
+  </div>
+
+  <div class="section-title">Do'stlarim (<span id="refCount">0</span>)</div>
+  <div id="referralList">
+    <div style="text-align:center;padding:20px;color:rgba(255,255,255,0.4)">Hali do'st yo'q</div>
+  </div>
+</div>
+
+<script>
+// Config
+const API_URL = 'https://ekox-backk.onrender.com'; // O'zingizning backend URL
+
+let userData = null;
+let telegramId = null;
+let pendingTaps = 0;
+let tapTimer = null;
+let botUsername = 'ekox_game_bot'; // Bot username
+
+// Telegram WebApp init
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+// URL dan userId olish
+const urlParams = new URLSearchParams(window.location.search);
+const urlUserId = urlParams.get('userId');
+
+// Init
+async function init() {
+  let tgUser = null;
+
+  if (tg?.initDataUnsafe?.user) {
+    tgUser = tg.initDataUnsafe.user;
+    telegramId = tgUser.id.toString();
+  } else if (urlUserId) {
+    telegramId = urlUserId;
+    tgUser = { id: urlUserId, first_name: 'User', username: 'user' };
+  } else {
+    // Test mode
+    telegramId = '123456789';
+    tgUser = { id: '123456789', first_name: 'Test', username: 'testuser' };
+  }
+
+  const startParam = tg?.initDataUnsafe?.start_param || '';
+
+  try {
+    const res = await fetch(`${API_URL}/user`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        telegramId: telegramId.toString(),
+        username: tgUser.username || '',
+        firstName: tgUser.first_name || 'User',
+        referredBy: startParam || ''
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      userData = data.user;
+      updateUI();
+      startEnergyRecovery();
+    }
+  } catch (err) {
+    console.error('API xato:', err);
+    // Offline mode uchun demo
+    userData = {
+      telegramId,
+      firstName: tgUser?.first_name || 'User',
+      username: tgUser?.username || '',
+      coins: 0,
+      energy: 1000,
+      maxEnergy: 1000,
+      tapPower: 1
+    };
+    updateUI();
+    startEnergyRecovery();
+  }
+
+  // Referal link
+  document.getElementById('refLink').textContent = 
+    `https://t.me/${botUsername}?start=${telegramId}`;
+}
+
+function updateUI() {
+  if (!userData) return;
+
+  // Avatar & username
+  const name = userData.firstName || userData.username || 'User';
+  document.getElementById('avatarEl').textContent = name[0].toUpperCase();
+  document.getElementById('usernameEl').textContent = name;
+  
+  // Coins
+  document.getElementById('coinAmount').textContent = 
+    formatNumber(Math.floor(userData.coins));
+  
+  // Energy
+  const energyPercent = (userData.energy / userData.maxEnergy) * 100;
+  document.getElementById('energyText').textContent = 
+    `${Math.floor(userData.energy)} / ${userData.maxEnergy}`;
+  document.getElementById('energyBar').style.width = energyPercent + '%';
+
+  // No energy message
+  const msg = document.getElementById('noEnergyMsg');
+  if (userData.energy <= 0) {
+    msg.textContent = '⚡ Energiya qayta tiklanmoqda...';
+  } else {
+    msg.textContent = '';
+  }
+}
+
+function formatNumber(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+  return n.toString();
+}
+
+// TAP
+function handleTap(e) {
+  if (!userData || userData.energy <= 0) {
+    showFloatText('❌ Energiya yetmaydi!', e.clientX, e.clientY);
+    return;
+  }
+
+  // Animatsiya
+  showFloatText(`+${userData.tapPower}`, e.clientX, e.clientY);
+
+  // Local update
+  userData.energy = Math.max(0, userData.energy - 1);
+  userData.coins += userData.tapPower;
+  pendingTaps++;
+
+  updateUI();
+
+  // Debounce - 500ms dan keyin server ga yuborish
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(sendTaps, 500);
+}
+
+async function sendTaps() {
+  if (pendingTaps === 0) return;
+  const tapsToSend = pendingTaps;
+  pendingTaps = 0;
+
+  try {
+    const res = await fetch(`${API_URL}/tap`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegramId, taps: tapsToSend })
+    });
+    const data = await res.json();
+    if (data.success) {
+      userData = data.user;
+      updateUI();
+    }
+  } catch (err) {
+    console.error('Tap yuborishda xato:', err);
+  }
+}
+
+function showFloatText(text, x, y) {
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = text;
+  el.style.left = (x - 20) + 'px';
+  el.style.top = (y - 20) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+// Energiya tiklanishi (har soniyada)
+function startEnergyRecovery() {
+  setInterval(() => {
+    if (userData && userData.energy < userData.maxEnergy) {
+      userData.energy = Math.min(userData.energy + 1, userData.maxEnergy);
+      updateUI();
+    }
+  }, 1000);
+}
+
+// Tabs
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById('page-' + tab).classList.add('active');
+
+  if (tab === 'leaders') loadLeaderboard();
+  if (tab === 'friends') loadReferrals();
+}
+
+async function loadLeaderboard() {
+  const el = document.getElementById('leaderboardList');
+  try {
+    const res = await fetch(`${API_URL}/leaderboard`);
+    const data = await res.json();
+    
+    if (!data.users?.length) {
+      el.innerHTML = '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.4)">Hali hech kim yo\'q</div>';
+      return;
+    }
+
+    el.innerHTML = data.users.map((u, i) => {
+      const rankEmoji = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+      const isMe = u.telegramId === telegramId;
+      return `
+        <div class="leaderboard-item" style="${isMe ? 'border: 1px solid rgba(247,201,72,0.4);' : ''}">
+          <div class="lb-rank ${rankClass}">${rankEmoji || '#' + (i + 1)}</div>
+          <div class="lb-info">
+            <div class="lb-name">${isMe ? '👤 ' : ''}${u.firstName || u.username || 'User'}</div>
+            <div class="lb-coins">${formatNumber(u.coins)} coin</div>
+          </div>
+          <div class="lb-badge">${formatNumber(u.coins)} 🪙</div>
+        </div>
+      `;
+    }).join('');
+
+    // Mening o'rnim
+    const myRank = data.users.findIndex(u => u.telegramId === telegramId);
+    if (myRank !== -1) {
+      document.getElementById('rankBadge').textContent = `🏅 #${myRank + 1}`;
+    }
+  } catch (err) {
+    el.innerHTML = '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.4)">Xato yuz berdi</div>';
+  }
+}
+
+async function loadReferrals() {
+  try {
+    const res = await fetch(`${API_URL}/referrals/${telegramId}`);
+    const data = await res.json();
+    
+    document.getElementById('refCount').textContent = data.count || 0;
+    
+    const el = document.getElementById('referralList');
+    if (!data.referrals?.length) {
+      el.innerHTML = '<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.4)">Hali do\'st yo\'q 😔</div>';
+      return;
+    }
+
+    el.innerHTML = data.referrals.map(u => `
+      <div class="leaderboard-item">
+        <div class="lb-rank">👤</div>
+        <div class="lb-info">
+          <div class="lb-name">${u.firstName || u.username || 'User'}</div>
+          <div class="lb-coins">${formatNumber(u.coins)} coin</div>
+        </div>
+        <div class="lb-badge">+5K 🪙</div>
+      </div>
+    `).join('');
+  } catch (err) {}
+}
+
+function copyRefLink() {
+  const link = `https://t.me/${botUsername}?start=${telegramId}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link);
+  }
+  if (tg) tg.showAlert('✅ Havola nusxalandi!');
+  else alert('✅ Havola nusxalandi!');
+}
+
+function shareRefLink() {
+  const link = `https://t.me/${botUsername}?start=${telegramId}`;
+  const text = `🪙 EkoxCoin o'yna! Tap qilib coin yig'!\n${link}`;
+  if (tg) {
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('🪙 EkoxCoin o\'yna! Tap qilib coin yig\'!')}`);
+  }
+}
+
+// Start!
+init();
+</script>
+
+</body>
+</html>
